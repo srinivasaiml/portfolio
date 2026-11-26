@@ -24,35 +24,29 @@ const playfair = Playfair_Display({
 
 
 export const metadata: Metadata = {
-  title: "Patchipala Srinivas | Full Stack Developer Portfolio",
+  metadataBase: new URL("https://srinivaspatchipala.netlify.app"),
+
+  title: "Patchipala Srinivas | Developer Portfolio",
+
   description:
-    "Official portfolio of Patchipala Srinivas, a Full Stack Developer specializing in React, Next.js, Python, Artificial Intelligence and Machine Learning.",
+    "Official portfolio of Patchipala Srinivas, Full Stack Developer specializing in React, Next.js, Python, AI and Machine Learning.",
+
   applicationName: "Patchipala Srinivas",
   authors: [{ name: "Patchipala Srinivas" }],
   creator: "Patchipala Srinivas",
   publisher: "Patchipala Srinivas",
-  keywords: [
-    "Patchipala Srinivas",
-    "Patchipala Srinivas Portfolio",
-    "Patchipala Srinivas Developer",
-    "Patchipala Srinivas Full Stack Developer",
-    "Srinivas Patchipala",
-    "React Developer",
-    "Next.js Developer",
-    "AI and Machine Learning Developer",
-  ],
+
+  alternates: {
+    canonical: "/",
+  },
+
   openGraph: {
-    title: "Patchipala Srinivas | Full Stack Developer Portfolio",
+    title: "Patchipala Srinivas | Developer Portfolio",
     description:
-      "Explore the official portfolio of Patchipala Srinivas, showcasing web development, AI and Machine Learning projects.",
+      "Official portfolio of Patchipala Srinivas.",
     url: "https://srinivaspatchipala.netlify.app/",
     siteName: "Patchipala Srinivas",
     type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: "Patchipala Srinivas | Full Stack Developer",
-    description: "Official developer portfolio of Patchipala Srinivas.",
   },
 };
 
