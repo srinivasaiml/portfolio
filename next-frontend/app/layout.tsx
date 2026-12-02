@@ -22,7 +22,6 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
 });
 
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://srinivaspatchipala.netlify.app"),
 
