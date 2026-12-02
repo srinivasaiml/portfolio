@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://srinivaspatchipala.netlify.app/sitemap.xml
