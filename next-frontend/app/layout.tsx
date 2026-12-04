@@ -23,8 +23,67 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "P. Srinivas | Developer Portfolio",
-  description: "Modern, high-fidelity portfolio of P. Srinivas",
+  metadataBase: new URL("https://srinivaspatchipala.netlify.app/"),
+  title: {
+    template: "%s | Patchipala Srinivas",
+    default: "Patchipala Srinivas | Full Stack Developer Portfolio",
+  },
+  description:
+    "Hi, I'm Srinivas — a passionate and dedicated Full Stack Developer specializing in React, Node.js, MongoDB, and AI-powered projects. Explore my portfolio to see creative, scalable, and modern web apps.",
+  keywords: [
+    "Patchipala Srinivas",
+    "Srinivas Patchipala",
+    "Full Stack Developer",
+    "MERN Stack",
+    "React Developer",
+    "Node.js",
+    "MongoDB",
+    "Express",
+    "Portfolio",
+    "Andhra Pradesh",
+    "India",
+    "AI Projects",
+    "Smart Library",
+    "Doctor Appointment Booking",
+    "Gesture Control",
+  ],
+  authors: [{ name: "Patchipala Srinivas" }],
+  openGraph: {
+    type: "website",
+    url: "https://srinivaspatchipala.netlify.app/",
+    title: "Patchipala Srinivas | Full Stack Developer Portfolio",
+    description:
+      "Explore my portfolio — creative and modern full stack projects built using the MERN stack, AI, and real-time web technologies.",
+    images: [
+      {
+        url: "https://srinivaspatchipala.netlify.app/profile_pic.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Patchipala Srinivas",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Patchipala Srinivas | Full Stack Developer Portfolio",
+    description:
+      "Hi, I'm Srinivas — a passionate Full Stack Developer specializing in React, Node.js, MongoDB, and AI projects.",
+    images: ["https://srinivaspatchipala.netlify.app/profile_pic.jpg"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  alternates: {
+    canonical: "https://srinivaspatchipala.netlify.app/",
+  },
 };
 
 export default function RootLayout({
