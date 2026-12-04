@@ -23,7 +23,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://srinivaspatchipala.netlify.app/"),
+  metadataBase: new URL("https://srinivaspatchipala.vercel.app/"),
   title: {
     template: "%s | Patchipala Srinivas",
     default: "Patchipala Srinivas | Full Stack Developer Portfolio",
@@ -50,13 +50,13 @@ export const metadata: Metadata = {
   authors: [{ name: "Patchipala Srinivas" }],
   openGraph: {
     type: "website",
-    url: "https://srinivaspatchipala.netlify.app/",
+    url: "https://srinivaspatchipala.vercel.app/",
     title: "Patchipala Srinivas | Full Stack Developer Portfolio",
     description:
       "Explore my portfolio — creative and modern full stack projects built using the MERN stack, AI, and real-time web technologies.",
     images: [
       {
-        url: "https://srinivaspatchipala.netlify.app/profile_pic.jpg",
+        url: "https://srinivaspatchipala.vercel.app/profile_pic.jpg",
         width: 1200,
         height: 630,
         alt: "Patchipala Srinivas",
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     title: "Patchipala Srinivas | Full Stack Developer Portfolio",
     description:
       "Hi, I'm Srinivas — a passionate Full Stack Developer specializing in React, Node.js, MongoDB, and AI projects.",
-    images: ["https://srinivaspatchipala.netlify.app/profile_pic.jpg"],
+    images: ["https://srinivaspatchipala.vercel.app/profile_pic.jpg"],
   },
   robots: {
     index: true,
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://srinivaspatchipala.netlify.app/",
+    canonical: "https://srinivaspatchipala.vercel.app/",
   },
 };
 

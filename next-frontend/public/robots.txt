@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://srinivaspatchipala.netlify.app/sitemap.xml
+Sitemap: https://srinivaspatchipala.vercel.app/sitemap.xml

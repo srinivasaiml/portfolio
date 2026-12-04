@@ -19,8 +19,8 @@ export default function HomePage() {
             "@context": "https://schema.org",
             "@type": "Person",
             "name": "Patchipala Srinivas",
-            "url": "https://srinivaspatchipala.netlify.app/",
-            "image": "https://srinivaspatchipala.netlify.app/profile_pic.jpg",
+            "url": "https://srinivaspatchipala.vercel.app/",
+            "image": "https://srinivaspatchipala.vercel.app/profile_pic.jpg",
             "jobTitle": "Full Stack Developer",
             "description":
               "Passionate Full Stack Developer specializing in MERN stack and AI-integrated web applications.",
