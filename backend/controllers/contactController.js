@@ -60,9 +60,14 @@ const createContact = async (req, res) => {
       message: 'Message sent successfully! Thank you for contacting me.',
       data: {
         id: savedContact._id,
+        name:
+          savedContact.lastName && savedContact.lastName !== '-'
+            ? `${savedContact.firstName} ${savedContact.lastName}`
+            : savedContact.firstName,
         fullName: savedContact.fullName,
         email: savedContact.email,
         subject: savedContact.subject,
+        message: savedContact.message,
         createdAt: savedContact.createdAt
       }
     });
@@ -79,6 +84,46 @@ const createContact = async (req, res) => {
 
 
 // --- THE REST OF YOUR FILE REMAINS EXACTLY THE SAME ---
+
+
+// Get latest public recent messages (name + message + timestamp only) for live Contact feed
+const getRecentContacts = async (req, res) => {
+  try {
+    const requestedLimit = parseInt(req.query.limit, 10);
+    const limit = Number.isFinite(requestedLimit)
+      ? Math.min(Math.max(requestedLimit, 1), 5)
+      : 3;
+
+    const recent = await Contact.find()
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .select('firstName lastName message createdAt')
+      .lean();
+
+    const formatted = recent.map((item) => {
+      const first = (item.firstName || '').trim();
+      const last = (item.lastName || '').trim();
+      const name = last && last !== '-' ? `${first} ${last}`.trim() : first || 'Visitor';
+      return {
+        id: String(item._id),
+        name,
+        message: item.message,
+        createdAt: item.createdAt,
+      };
+    });
+
+    res.status(200).json({
+      success: true,
+      data: formatted,
+    });
+  } catch (error) {
+    console.error('Error fetching recent contacts:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch recent messages.',
+    });
+  }
+};
 
 
 // Get all contact messages (for admin use)
@@ -210,6 +255,7 @@ const getContactStats = async (req, res) => {
 
 module.exports = {
   createContact,
+  getRecentContacts,
   getAllContacts,
   getContactById,
   updateContactStatus,

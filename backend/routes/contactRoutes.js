@@ -3,6 +3,7 @@ const { body } = require('express-validator');
 const { contactLimiter } = require('../middleware/rateLimiter'); // <-- NEW: Import the limiter
 const {
   createContact,
+  getRecentContacts,
   getAllContacts,
   getContactById,
   updateContactStatus,
@@ -52,9 +53,10 @@ const validateContact = [
     .withMessage('Message must have at least 1 character')
 ];
 
-// Public route
+// Public routes
 // FIX: Apply contactLimiter ONLY to the public POST route
 router.post('/', contactLimiter, validateContact, createContact);
+router.get('/recent', getRecentContacts);
 
 // Admin routes (These are now only protected by the less aggressive generalLimiter 
 // applied in server.js, and the x-admin-secret-key middleware on the backend)

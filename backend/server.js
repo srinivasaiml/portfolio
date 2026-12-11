@@ -11,7 +11,7 @@ const contactRoutes = require('./routes/contactRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const errorHandler = require('./middleware/errorHandler');
 // We still need to import generalLimiter, but contactLimiter will be moved to contactRoutes.js
-const { generalLimiter, contactLimiter } = require('./middleware/rateLimiter'); 
+const { generalLimiter } = require('./middleware/rateLimiter'); 
 const { trackVisitor } = require('./middleware/visitorTracker');
 
 // Connect to database
@@ -72,8 +72,8 @@ app.use('/api', trackVisitor);
 app.use('/api/admin', adminRoutes);
 app.use('/api/', generalLimiter);
 
-// Contact routes with rate limiting
-app.use('/api/contact', contactLimiter, contactRoutes);
+// Contact routes (POST rate limiting is applied inside contactRoutes.js)
+app.use('/api/contact', contactRoutes);
 
 
 

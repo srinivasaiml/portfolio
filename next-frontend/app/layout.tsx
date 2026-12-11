@@ -102,10 +102,10 @@ export default function RootLayout({
                 try {
                   const saved = localStorage.getItem('theme');
                   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  const theme = saved ?? (prefersDark ? 'dark' : 'dark');
-                  if (theme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                  }
+                  const theme = saved === 'light' || saved === 'dark' ? saved : (prefersDark ? 'dark' : 'light');
+                  document.documentElement.classList.remove('light', 'dark');
+                  document.documentElement.classList.add(theme);
+                  document.documentElement.style.colorScheme = theme;
                 } catch { /* noop */ }
               })();
             `,

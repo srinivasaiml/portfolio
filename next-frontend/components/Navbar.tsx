@@ -4,13 +4,21 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTheme } from './ThemeProvider';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { Dancing_Script } from 'next/font/google';
 
 const dancingScript = Dancing_Script({
   subsets: ["latin"],
   weight: ["400", "700"],
 });
+
+const NAV_ITEMS = [
+  { name: 'Home', path: '#home' },
+  { name: 'Skills', path: '#skills' },
+  { name: 'Projects', path: '#projects' },
+  { name: 'Certificates', path: '#certificates' },
+  { name: 'Contact', path: '#contact' },
+];
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -25,18 +33,10 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navItems = [
-    { name: 'Home', path: '#home' },
-    { name: 'Skills', path: '#skills' },
-    { name: 'Projects', path: '#projects' },
-    { name: 'Certificates', path: '#certificates' },
-    { name: 'Contact', path: '#contact' },
-  ];
-
   const handleNavClick = (path: string, closeMobile = false) => {
     if (closeMobile) setIsOpen(false);
     if (path.startsWith('#')) {
-      const lenis = (window as any).lenis;
+      const lenis = (window as unknown as { lenis?: { scrollTo: (t: string, o?: Record<string, unknown>) => void } }).lenis;
       if (lenis) {
         // Give mobile drawer time to animate out before scrolling
         const delay = closeMobile ? 120 : 0;
@@ -65,7 +65,7 @@ const Navbar = () => {
       setScrolled(window.scrollY > 20);
 
       // Determine active section based on scroll position
-      const sections = navItems.map(item => item.path.substring(1));
+      const sections = NAV_ITEMS.map(item => item.path.substring(1));
       let currentSection = sections[0];
 
       for (const section of sections) {
@@ -84,7 +84,7 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const activeIndex = navItems.findIndex(item => item.path === activePath);
+  const activeIndex = NAV_ITEMS.findIndex(item => item.path === activePath);
 
   // Measure real label positions for accurate indicator placement
   const pillContainerRef = useRef<HTMLDivElement>(null);
@@ -142,7 +142,7 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-12">
             <div className="pill-radio-container" ref={pillContainerRef}>
-              {navItems.map((item, idx) => (
+              {NAV_ITEMS.map((item, idx) => (
                 <React.Fragment key={item.path}>
                   <input
                     type="radio"
@@ -171,57 +171,53 @@ const Navbar = () => {
             </div>
 
             {/* Theme Toggle */}
-            <div className="toggle-container transform hover:scale-105 transition-transform">
-              <input
-                type="checkbox"
-                className="toggle-input"
-                checked={theme === 'dark'}
-                onChange={toggleTheme}
-                aria-label="Toggle Theme"
-              />
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 292 142" className="toggle w-full h-full overflow-visible drop-shadow-sm">
-                <path d="M71 142C31.7878 142 0 110.212 0 71C0 31.7878 31.7878 0 71 0C110.212 0 119 30 146 30C173 30 182 0 221 0C260 0 292 31.7878 292 71C292 110.212 260.212 142 221 142C181.788 142 173 112 146 112C119 112 110.212 142 71 142Z" className="toggle-background" />
-                <rect rx={6} height={64} width={12} y={39} x={64} className="toggle-icon on" />
-                <path d="M221 91C232.046 91 241 82.0457 241 71C241 59.9543 232.046 51 221 51C209.954 51 201 59.9543 201 71C201 82.0457 209.954 91 221 91ZM221 103C238.673 103 253 88.6731 253 71C253 53.3269 238.673 39 221 39C203.327 39 189 53.3269 189 71C189 88.6731 203.327 103 221 103Z" fillRule="evenodd" className="toggle-icon off" />
-                <g filter="url('#goo')">
-                  <rect fill="#fff" rx={29} height={58} width={116} y={42} x={13} className="toggle-circle-center" />
-                  <rect fill="#fff" rx={58} height={114} width={114} y={14} x={14} className="toggle-circle left" />
-                  <rect fill="#fff" rx={58} height={114} width={114} y={14} x={164} className="toggle-circle right" />
-                </g>
-                <filter id="goo">
-                  <feGaussianBlur stdDeviation={10} result="blur" in="SourceGraphic" />
-                  <feColorMatrix result="goo" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" mode="matrix" in="blur" />
-                </filter>
-              </svg>
-            </div>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              suppressHydrationWarning
+              className="relative inline-flex h-9 w-16 shrink-0 items-center rounded-full border border-slate-200 dark:border-white/15 bg-slate-100/90 dark:bg-zinc-900/90 p-1 shadow-inner transition-colors duration-300 hover:border-violet-500/50 hover:scale-105 cursor-pointer"
+            >
+              <span className="flex w-full items-center justify-between px-1.5">
+                <Sun className="h-3.5 w-3.5 text-amber-500" />
+                <Moon className="h-3.5 w-3.5 text-violet-400" />
+              </span>
+              <span
+                className={`absolute left-1 flex h-7 w-7 items-center justify-center rounded-full shadow-md transition-all duration-300 ${
+                  theme === 'dark'
+                    ? 'translate-x-7 bg-violet-600 text-white'
+                    : 'translate-x-0 bg-white text-amber-500'
+                }`}
+              >
+                {theme === 'dark' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+              </span>
+            </button>
           </div>
 
           {/* Mobile Right Controls */}
-          <div className="lg:hidden flex items-center gap-1.5 z-50 shrink-0 ml-auto">
-            {/* Fixed-size gooey toggle for mobile */}
-            <div style={{ width: '52px', height: '26px' }} className="relative shrink-0">
-              <input
-                type="checkbox"
-                className="toggle-input"
-                checked={theme === 'dark'}
-                onChange={toggleTheme}
-                aria-label="Toggle Theme"
-              />
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 292 142" className="toggle w-full h-full overflow-visible">
-                <path d="M71 142C31.7878 142 0 110.212 0 71C0 31.7878 31.7878 0 71 0C110.212 0 119 30 146 30C173 30 182 0 221 0C260 0 292 31.7878 292 71C292 110.212 260.212 142 221 142C181.788 142 173 112 146 112C119 112 110.212 142 71 142Z" className="toggle-background" />
-                <rect rx={6} height={64} width={12} y={39} x={64} className="toggle-icon on" />
-                <path d="M221 91C232.046 91 241 82.0457 241 71C241 59.9543 232.046 51 221 51C209.954 51 201 59.9543 201 71C201 82.0457 209.954 91 221 91ZM221 103C238.673 103 253 88.6731 253 71C253 53.3269 238.673 39 221 39C203.327 39 189 53.3269 189 71C189 88.6731 203.327 103 221 103Z" fillRule="evenodd" className="toggle-icon off" />
-                <g filter="url('#goo-mobile')">
-                  <rect fill="#fff" rx={29} height={58} width={116} y={42} x={13} className="toggle-circle-center" />
-                  <rect fill="#fff" rx={58} height={114} width={114} y={14} x={14} className="toggle-circle left" />
-                  <rect fill="#fff" rx={58} height={114} width={114} y={14} x={164} className="toggle-circle right" />
-                </g>
-                <filter id="goo-mobile">
-                  <feGaussianBlur stdDeviation={10} result="blur" in="SourceGraphic" />
-                  <feColorMatrix result="goo" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" mode="matrix" in="blur" />
-                </filter>
-              </svg>
-            </div>
+          <div className="lg:hidden flex items-center gap-2 z-50 shrink-0 ml-auto">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              suppressHydrationWarning
+              className="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border border-slate-200 dark:border-white/15 bg-slate-100/90 dark:bg-zinc-900/90 p-1 shadow-inner transition-colors duration-300 cursor-pointer"
+            >
+              <span className="flex w-full items-center justify-between px-1">
+                <Sun className="h-3 w-3 text-amber-500" />
+                <Moon className="h-3 w-3 text-violet-400" />
+              </span>
+              <span
+                className={`absolute left-1 flex h-6 w-6 items-center justify-center rounded-full shadow-md transition-all duration-300 ${
+                  theme === 'dark'
+                    ? 'translate-x-6 bg-violet-600 text-white'
+                    : 'translate-x-0 bg-white text-amber-500'
+                }`}
+              >
+                {theme === 'dark' ? <Moon className="h-3 w-3" /> : <Sun className="h-3 w-3" />}
+              </span>
+            </button>
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="p-1.5 text-foreground/80 hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors shrink-0"
@@ -252,7 +248,7 @@ const Navbar = () => {
               className="fixed top-0 right-0 bottom-0 w-[300px] bg-white/95 dark:bg-[#08021a]/95 backdrop-blur-2xl border-l border-black/5 dark:border-white/10 z-50 lg:hidden shadow-2xl flex flex-col p-8 pt-28"
             >
               <div className="flex flex-col gap-2">
-                {navItems.map((item, idx) => (
+                {NAV_ITEMS.map((item, idx) => (
                   <motion.button
                     key={item.path}
                     initial={{ x: 20, opacity: 0 }}

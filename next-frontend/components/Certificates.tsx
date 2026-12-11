@@ -1,12 +1,20 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { Award, ExternalLink, Calendar, CheckCircle2 } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useMotionValueEvent, useScroll } from "framer-motion";
+import {
+  ArrowDown,
+  Award,
+  Calendar,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+} from "lucide-react";
+import { SmearCarousel, type SmearItem } from "@/components/ui/smear-carousel";
+import { useTheme } from "./ThemeProvider";
 
-interface CertificateData {
-  title: string;
-  image: string;
+interface CertificateItem extends SmearItem {
   issuer: string;
   date: string;
   skills: string[];
@@ -14,183 +22,313 @@ interface CertificateData {
   url: string;
 }
 
-const CERTIFICATE_DATA: CertificateData[] = [
+const CERTIFICATE_DATA: CertificateItem[] = [
   {
     title: "HackerRank Certification",
     issuer: "HackerRank",
-    image: "HackerRank_Icon-1000px.png",
+    caption: "HackerRank · 2025",
+    alt: "HackerRank Certification in Algorithms and Data Structures",
+    src: "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?q=80&w=1920&auto=format&fit=crop",
     url: "https://www.hackerrank.com/certificates/a67a507bbd1a",
     date: "2025",
     skills: ["Algorithms", "Data Structures"],
-    description: "Validated proficiency in complex algorithmic problem solving and advanced data structure implementations through rigorous technical assessments.",
+    description:
+      "Validated proficiency in complex algorithmic problem solving and advanced data structure implementations through rigorous technical assessments.",
   },
   {
     title: "Great Learning Data Science",
     issuer: "Great Learning",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1920",
+    caption: "Great Learning · 2024",
+    alt: "Great Learning Data Science and Machine Learning Certification",
+    src: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1920",
     url: "https://drive.google.com/file/d/1VMkkM0XFqum1I4sv552KuY4PzFNPlCMb/view?usp=sharing",
     date: "2024",
     skills: ["Python", "Machine Learning"],
-    description: "Mastered fundamental data science methodologies including predictive modeling, statistical analysis, and machine learning pipeline development.",
+    description:
+      "Mastered fundamental data science methodologies including predictive modeling, statistical analysis, and machine learning pipeline development.",
   },
   {
     title: "Competitive Programming",
     issuer: "CodeChef",
-    image: "programing.avif",
+    caption: "CodeChef · 2024",
+    alt: "CodeChef Competitive Programming Certification",
+    src: "https://images.unsplash.com/photo-1555421689-491a97ff2040?q=80&w=1920&auto=format&fit=crop",
     url: "#",
     date: "2024",
     skills: ["Logic", "Optimization"],
-    description: "Demonstrated competitive problem-solving skills and optimized code efficiency through participation in high-level programming challenges.",
+    description:
+      "Demonstrated competitive problem-solving skills and optimized code efficiency through participation in high-level programming challenges.",
   },
   {
     title: "Enterprise Solutions",
     issuer: "Infosys",
-    image: "programing2.jpg",
+    caption: "Infosys · 2023",
+    alt: "Infosys Enterprise Solutions and Agile Certification",
+    src: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1920",
     url: "https://drive.google.com/file/d/1fQEyayq5imG44u7ht03QBnXhdr3Fa60y/view?usp=sharing",
     date: "2023",
     skills: ["Java", "Agile Methods"],
-    description: "Successfully completed enterprise solutions training, focusing on agile methodologies and scalable software architecture principles.",
+    description:
+      "Successfully completed enterprise solutions training, focusing on agile methodologies and scalable software architecture principles.",
   },
   {
     title: "Computer Science Intro",
     issuer: "EdX",
-    image: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&q=80&w=1920",
+    caption: "EdX · 2023",
+    alt: "EdX Introduction to Computer Science Certification",
+    src: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&q=80&w=1920",
     url: "https://drive.google.com/file/d/1JibIVO86o-5LLU3J5wcjbdEFQzdXG93H/view?usp=sharing",
     date: "2023",
     skills: ["Python", "CS Theory"],
-    description: "Acquired a solid foundation in computer science theory and practical application using Python, backed by academic excellence.",
+    description:
+      "Acquired a solid foundation in computer science theory and practical application using Python, backed by academic excellence.",
   },
 ];
 
-// Duplicate the array to create a seamless infinite loop
-const CAROUSEL_DATA = [...CERTIFICATE_DATA, ...CERTIFICATE_DATA];
-
 export default function Certificates() {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+  const sectionRef = useRef<HTMLElement>(null);
+  const [progress, setProgress] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [mounted, setMounted] = useState(false);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    setProgress(latest);
+  });
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const scrollToCertificate = useCallback((index: number) => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const maxIndex = Math.max(1, CERTIFICATE_DATA.length - 1);
+    const clamped = Math.max(0, Math.min(CERTIFICATE_DATA.length - 1, index));
+    const rect = section.getBoundingClientRect();
+    const sectionTop = window.scrollY + rect.top;
+    const scrollable = Math.max(0, section.offsetHeight - window.innerHeight);
+    const targetY = sectionTop + (clamped / maxIndex) * scrollable;
+
+    const lenis = (window as unknown as { lenis?: { scrollTo: (t: number | string, o?: Record<string, unknown>) => void } }).lenis;
+    if (lenis) {
+      lenis.scrollTo(targetY, {
+        duration: 1.0,
+        easing: (t: number) => 1 - Math.pow(1 - t, 3),
+      });
+    } else {
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    }
+  }, []);
+
+  const scrollToContact = useCallback(() => {
+    const lenis = (window as unknown as { lenis?: { scrollTo: (t: number | string, o?: Record<string, unknown>) => void } }).lenis;
+    if (lenis) {
+      lenis.scrollTo("#contact", {
+        offset: -80,
+        duration: 1.4,
+        easing: (t: number) => 1 - Math.pow(1 - t, 3),
+      });
+    } else {
+      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
+
+  const handleActiveChange = useCallback((index: number) => {
+    setActiveIndex(index);
+  }, []);
+
+  const activeCert = CERTIFICATE_DATA[activeIndex] ?? CERTIFICATE_DATA[0];
+  const isComplete = activeIndex === CERTIFICATE_DATA.length - 1 || progress >= 0.96;
+
   return (
-    <section 
-      id="certificates" 
-      className="relative min-h-screen py-24 md:py-32 flex flex-col justify-center bg-white dark:bg-black overflow-hidden"
+    <section
+      id="certificates"
+      ref={sectionRef}
+      style={{ height: `${CERTIFICATE_DATA.length * 76 + 60}vh` }}
+      className={`relative transition-colors duration-500 ${
+        isDark ? "bg-black text-white" : "bg-white text-slate-900"
+      }`}
     >
-      {/* Background Ambience */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[400px] bg-violet-600/10 dark:bg-violet-900/20 blur-[120px] rounded-[100%] pointer-events-none" />
-      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.04] mix-blend-overlay pointer-events-none z-10" />
+      {/* Sticky full-screen stage: flex column keeps title above and details below with clear distance from the cards */}
+      <div className="sticky top-0 h-svh w-full flex flex-col justify-between overflow-hidden pt-16 md:pt-20 pb-4 md:pb-6">
+        {/* Background Ambience */}
+        <div
+          aria-hidden="true"
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1200px] h-[380px] bg-violet-600/10 dark:bg-violet-900/20 blur-[130px] rounded-full pointer-events-none"
+        />
 
-      {/* Header */}
-      <div className="relative z-20 flex flex-col items-center mb-16 md:mb-24 px-4 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="inline-block px-4 py-1.5 mb-6 rounded-full border border-violet-500/20 bg-violet-500/5 text-violet-600 dark:text-violet-400 text-xs font-bold tracking-[0.2em] uppercase"
-        >
-          Accreditation
-        </motion.div>
-        <h2 className="text-4xl md:text-6xl lg:text-7xl font-black text-black dark:text-white tracking-tighter uppercase mb-6">
-          CERTIFICATIONS.
-        </h2>
-        <p className="max-w-2xl text-zinc-500 dark:text-zinc-400 font-mono text-sm uppercase">
-          A selection of professional certifications and honors earned through continuous learning and technical mastery.
-        </p>
-      </div>
-
-      {/* Infinite Carousel Container */}
-      <div className="relative w-full z-20 flex flex-col justify-center">
-        {/* Edge Fade Gradients */}
-        <div className="absolute left-0 top-0 bottom-0 w-16 md:w-64 bg-gradient-to-r from-white dark:from-black to-transparent z-30 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-16 md:w-64 bg-gradient-to-l from-white dark:from-black to-transparent z-30 pointer-events-none" />
-
-        {/* CSS-driven infinite animation track */}
-        <div className="flex w-fit animate-[scroll_40s_linear_infinite] hover:[animation-play-state:paused] gap-6 md:gap-10 px-4 group">
-          {CAROUSEL_DATA.map((cert, index) => (
-            <CertificateCard
-              key={`${cert.title}-${index}`}
-              cert={cert}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Required CSS Keyframes inline inject for simplicity */}
-      <style dangerouslySetInnerHTML={{
-        __html: `
-        @keyframes scroll {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(calc(-50% - 1.25rem)); } /* -50% taking the gap into account roughly */
-        }
-      `}} />
-    </section>
-  );
-}
-
-function CertificateCard({ cert }: { cert: CertificateData }) {
-  return (
-    <div className="relative group/card flex-shrink-0 w-[300px] md:w-[450px]">
-      {/* Animated Drop Shadow / Glow */}
-      <div className="absolute -inset-[2px] rounded-[32px] bg-gradient-to-b from-violet-500 to-indigo-600 opacity-0 group-hover/card:opacity-30 blur-xl transition-opacity duration-500 z-0" />
-
-      {/* Main Card Surface */}
-      <div className="relative h-full flex flex-col bg-white dark:bg-[#0A0A0A] border border-slate-200 dark:border-[#1A1A1A] rounded-[30px] overflow-hidden z-10 transition-all duration-500 group-hover/card:-translate-y-4 group-hover/card:border-violet-500/30">
-
-        {/* Top Image Section */}
-        <div className="relative w-full aspect-[4/3] bg-slate-100 dark:bg-zinc-900 overflow-hidden">
-          <img
-            src={cert.image}
-            alt={cert.title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-105"
-          />
-          {/* Overlay Gradient */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-
-          {/* Issuer Badge floated on image */}
-          <div className="absolute top-4 left-4 inline-flex items-center px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
-            <span className="text-[10px] font-bold text-white uppercase tracking-[0.1em]">{cert.issuer}</span>
+        {/* Section Header — strictly above the carousel */}
+        <div className="relative z-20 shrink-0 flex flex-col items-center px-4 pb-3 md:pb-4 text-center">
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 mb-1.5 rounded-full border border-violet-500/20 bg-violet-500/5 text-violet-600 dark:text-violet-400 text-[10px] font-bold tracking-[0.2em] uppercase">
+            <Award className="w-3 h-3" />
+            <span>Accreditation</span>
           </div>
 
-          {/* Date Badge */}
-          <div className="absolute bottom-4 left-4 flex items-center gap-1.5 text-white/80">
-            <Calendar className="w-3.5 h-3.5" />
-            <span className="text-xs font-medium">{cert.date}</span>
-          </div>
-        </div>
-
-        {/* Content Section */}
-        <div className="p-6 md:p-8 flex flex-col flex-grow">
-          <h3 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white mb-3">
-            {cert.title}
-          </h3>
-
-          <p className="text-sm md:text-base text-slate-500 dark:text-slate-400 line-clamp-3 mb-6">
-            {cert.description}
-          </p>
-
-          {/* Skills Container */}
-          <div className="flex flex-wrap gap-2 mb-8 mt-auto">
-            {cert.skills.map(skill => (
-              <div key={skill} className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10">
-                <CheckCircle2 className="w-3 h-3 text-violet-500" />
-                <span className="text-[10px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">{skill}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Optional Action Button */}
-          {cert.url && cert.url !== "#" ? (
-            <a
-              href={cert.url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 px-4 py-3.5 bg-slate-900 hover:bg-violet-600 dark:bg-white dark:hover:bg-violet-400 text-white dark:text-slate-900 rounded-xl font-bold text-xs uppercase tracking-widest transition-all duration-300"
+          <div className="relative flex justify-center items-center py-1">
+            <span
+              aria-hidden="true"
+              className="absolute text-[2.75rem] md:text-[4rem] font-bold text-slate-200/65 dark:text-zinc-800/60 select-none z-0 tracking-tighter whitespace-nowrap pointer-events-none"
+              style={{ fontFamily: "'Brush Script MT', 'Caveat', 'Dancing Script', var(--font-playfair), cursive" }}
             >
-              <span>View Credential</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+              Certificates
+            </span>
+            <h2 className="relative z-10 text-2xl sm:text-3xl md:text-5xl font-black tracking-tighter uppercase text-slate-900 dark:text-white leading-none">
+              CERTIFICATES<span className="text-violet-500">.</span>
+            </h2>
+          </div>
+
+          <p className="relative z-10 mt-1.5 max-w-xl text-zinc-500 dark:text-zinc-400 font-mono text-[10px] md:text-xs uppercase tracking-widest">
+            Scroll through every credential to continue
+          </p>
+        </div>
+
+        {/* WebGL Smear Carousel — occupies full middle space between header and details without overlap */}
+        <div className="relative z-10 flex-1 min-h-0 w-full">
+          {mounted ? (
+            <SmearCarousel
+              items={CERTIFICATE_DATA}
+              smear={0.38}
+              flare={0.28}
+              depth={0.18}
+              spacing={1.12}
+              radius={18}
+              progress={progress}
+              showOverlay={false}
+              cardHeightRatio={0.82}
+              cardAspect={1.65}
+              cardMaxWidthRatio={0.62}
+              onActiveChange={handleActiveChange}
+              onSelectIndex={scrollToCertificate}
+              className="h-full w-full"
+            />
           ) : (
-            <div className="inline-flex w-full items-center justify-center gap-2 px-4 py-3.5 bg-slate-100 dark:bg-[#111] text-slate-400 dark:text-slate-600 rounded-xl font-bold text-xs uppercase tracking-widest cursor-not-allowed">
-              <span>Credential Offline</span>
-            </div>
+            <div className="h-full w-full bg-white dark:bg-black" />
           )}
         </div>
+
+        {/* Active Certificate Details & Scroll Progress Controls — strictly below the carousel */}
+        <div className="relative z-20 shrink-0 pt-3 md:pt-4">
+          <div className="max-w-4xl w-full mx-auto px-4 md:px-6">
+            <div className="flex flex-col items-center text-center">
+              <div className="flex flex-wrap items-center justify-center gap-2 mb-1.5">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+                  {activeCert.issuer}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                  <Calendar className="w-3 h-3" />
+                  {activeCert.date}
+                </span>
+                {activeCert.skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[10px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
+                  >
+                    <CheckCircle2 className="w-2.5 h-2.5 text-violet-500" />
+                    {skill}
+                  </span>
+                ))}
+              </div>
+
+              <motion.h3
+                key={activeCert.title}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="text-lg sm:text-2xl md:text-3xl font-bold tracking-tight text-slate-900 dark:text-white"
+              >
+                {activeCert.title}
+              </motion.h3>
+
+              <p className="mt-1 max-w-xl text-xs sm:text-sm text-slate-600 dark:text-zinc-400 line-clamp-1 sm:line-clamp-2">
+                {activeCert.description}
+              </p>
+
+              {/* Controls Row: Arrows, Progress Dots, Credential & Contact Buttons */}
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-3 w-full">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => scrollToCertificate(activeIndex - 1)}
+                    disabled={activeIndex === 0}
+                    aria-label="Previous certificate"
+                    className="p-1.5 sm:p-2 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:border-violet-500/50 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  <div className="flex items-center gap-1.5 px-2">
+                    {CERTIFICATE_DATA.map((cert, i) => (
+                      <button
+                        key={cert.title}
+                        type="button"
+                        onClick={() => scrollToCertificate(i)}
+                        aria-label={`Show ${cert.title}`}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                          i === activeIndex
+                            ? "w-6 bg-violet-600 dark:bg-violet-400"
+                            : "w-1.5 bg-slate-300 dark:bg-zinc-700 hover:bg-violet-400/70"
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => scrollToCertificate(activeIndex + 1)}
+                    disabled={activeIndex === CERTIFICATE_DATA.length - 1}
+                    aria-label="Next certificate"
+                    className="p-1.5 sm:p-2 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:border-violet-500/50 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                  {String(activeIndex + 1).padStart(2, "0")} / {String(CERTIFICATE_DATA.length).padStart(2, "0")}
+                </span>
+
+                {activeCert.url && activeCert.url !== "#" && (
+                  <a
+                    href={activeCert.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-violet-600 dark:bg-white dark:hover:bg-violet-400 text-white dark:text-slate-900 text-[11px] font-bold uppercase tracking-wider transition-colors"
+                  >
+                    <span>View Credential</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+
+                {isComplete && (
+                  <button
+                    type="button"
+                    onClick={scrollToContact}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-violet-500/40 bg-violet-500/10 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-[11px] font-bold uppercase tracking-wider transition-colors"
+                  >
+                    <span>Next: Contact</span>
+                    <ArrowDown className="w-3 h-3 animate-bounce" />
+                  </button>
+                )}
+              </div>
+
+              {/* Smooth Scroll Progress Track */}
+              <div className="mt-2.5 w-56 sm:w-72 h-1 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-violet-500 to-indigo-500 transition-[width] duration-150 ease-out"
+                  style={{ width: `${Math.round(Math.max(0.04, progress) * 100)}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

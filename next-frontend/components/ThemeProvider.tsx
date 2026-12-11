@@ -7,33 +7,47 @@ type Theme = 'light' | 'dark';
 interface ThemeContextType {
     theme: Theme;
     toggleTheme: () => void;
+    mounted: boolean;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const [theme, setTheme] = useState<Theme>(() => {
-        if (typeof window === 'undefined') return 'dark';
-        const saved = localStorage.getItem('theme') as Theme | null;
-        if (saved) return saved;
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'dark';
-    });
+    // Always render 'dark' on the very first render (server + client hydration)
+    // so SSR HTML and client hydrated HTML match. Real preference is applied after mount.
+    const [theme, setTheme] = useState<Theme>('dark');
+    const [mounted, setMounted] = useState(false);
 
     useLayoutEffect(() => {
         const root = window.document.documentElement;
+        const saved = localStorage.getItem('theme') as Theme | null;
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const initialTheme = saved ?? (prefersDark ? 'dark' : 'light');
+
         root.classList.remove('light', 'dark');
-        root.classList.add(theme);
+        root.classList.add(initialTheme);
+        setTheme(initialTheme);
+        setMounted(true);
         try {
-            localStorage.setItem('theme', theme);
+            localStorage.setItem('theme', initialTheme);
         } catch { /* noop */ }
-    }, [theme]);
+    }, []);
 
     const toggleTheme = () => {
-        setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+        setTheme((prev) => {
+            const next = prev === 'light' ? 'dark' : 'light';
+            const root = window.document.documentElement;
+            root.classList.remove('light', 'dark');
+            root.classList.add(next);
+            try {
+                localStorage.setItem('theme', next);
+            } catch { /* noop */ }
+            return next;
+        });
     };
 
     return (
-        <ThemeContext.Provider value={{ theme, toggleTheme }}>
+        <ThemeContext.Provider value={{ theme, toggleTheme, mounted }}>
             {children}
         </ThemeContext.Provider>
     );
